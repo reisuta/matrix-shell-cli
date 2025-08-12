@@ -1,4 +1,4 @@
-# Matrix YouTube Terminal
+# Matrix Terminal
 
 シェルスクリプトベースのターミナルアニメーションツールです。
 Youtubeなどで使用する動画のタイトルやチャンネル名、目次を表示します。
@@ -15,6 +15,9 @@ Youtubeなどで使用する動画のタイトルやチャンネル名、目次�
 # 特定のチャプターをハイライト表示（0から開始）
 ./matrix_youtube.sh 3
 ```
+
+<img width="1875" height="948" alt="Screenshot 2025-08-13 8 40 53" src="https://github.com/user-attachments/assets/f69db74e-13ee-4d0b-acc9-18524414ec8a" />
+
 
 ## インストール
 
