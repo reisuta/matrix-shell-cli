@@ -1,0 +1,21 @@
+[package]
+name = "matrix-shell-cli"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.85"
+description = "Show a video title and table of contents over a Matrix-style terminal background"
+license = "MIT"
+repository = "https://github.com/reisuta/matrix-shell-cli"
+readme = "README.md"
+keywords = ["terminal", "matrix", "youtube", "cli", "animation"]
+categories = ["command-line-utilities"]
+exclude = ["shell/"]
+
+[dependencies]
+anyhow = "1"
+clap = { version = "4", features = ["derive"] }
+crossterm = "0.29"
+fastrand = "2"
+serde = { version = "1", features = ["derive"] }
+toml = "0.8"
+unicode-width = "0.2"

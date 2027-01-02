@@ -1,113 +1,98 @@
-# Matrix Terminal
+# matrix-shell-cli
 
-シェルスクリプトベースのターミナルアニメーションツールです。
-Youtubeなどで使用する動画のタイトルやチャンネル名、目次を表示します。
+動画の題名・チャンネル名・目次を、マトリックス風の背景の上に表示するターミナルツールです。Rust で書いています。
 
-## デモ
+*A terminal tool that shows a video title and table of contents over a Matrix-style background. Full-width (CJK) text is aligned correctly.*
 
-```bash
-# デフォルト設定でアニメーション開始
-./matrix_youtube.sh
+<img width="1875" height="948" alt="題名と目次を中央に、マトリックス風の文字を周囲に表示した画面" src="https://github.com/user-attachments/assets/f69db74e-13ee-4d0b-acc9-18524414ec8a" />
 
-# カスタマイズメニューを表示
-./matrix_youtube.sh -detail
+（画像は以前のシェルスクリプト版です）
 
-# 特定のチャプターをハイライト表示（0から開始）
-./matrix_youtube.sh 3
-```
+## 特徴
 
-<img width="1875" height="948" alt="Screenshot 2025-08-13 8 40 53" src="https://github.com/user-attachments/assets/f69db74e-13ee-4d0b-acc9-18524414ec8a" />
-
+- 日本語の幅を計算して、題名と枠をそろえる
+- 端末の大きさを変えると、その場で配置し直す
+- 目次が画面に入りきらないときは、残りの数を表示する
+- キー操作で、いま話している章を強調できる
+- 終了すると、元の画面に戻る
 
 ## インストール
 
+[Rust](https://www.rust-lang.org/ja/tools/install) 1.85 以降が必要です。
+
 ```bash
-# リポジトリをクローン
-git clone https://github.com/reisuta/matrix-shell-cli
-cd matrix-shell-cli
-
-# 実行権限を付与
-chmod +x matrix_youtube.sh
-
-# 実行
-./matrix_youtube.sh
+cargo install --git https://github.com/reisuta/matrix-shell-cli
 ```
 
 ## 使い方
 
-### 基本的な使い方
+```bash
+# サンプルを表示
+matrix-shell-cli
+
+# 設定ファイルの内容を表示
+matrix-shell-cli video.toml
+
+# 3 番目の章を強調して始める
+matrix-shell-cli video.toml --highlight 3
+
+# 設定ファイルを使わずに指定する（chapters.txt は 1 行に 1 章）
+matrix-shell-cli --title "題名の1行目" --title "題名の2行目" --channel "チャンネル名" --chapters chapters.txt
+
+# アニメーションせず、文字だけで出力する
+matrix-shell-cli video.toml --print
+```
+
+すべてのオプションは `matrix-shell-cli --help` で確認できます。
+
+### キー操作
+
+| キー | 動作 |
+|---|---|
+| `j` / `↓` | 次の章を強調 |
+| `k` / `↑` | 前の章を強調 |
+| `q` / `Esc` / `Ctrl+C` | 終了 |
+
+### 設定ファイル
+
+```toml
+title = ["題名の1行目", "題名の2行目"]
+channel = "チャンネル名"
+chapters = ["はじめに", "本編", "まとめ"]
+
+# 見出しの文字。省略できる
+[labels]
+heading = "VIDEO INFORMATION"
+channel = "チャンネル名"
+chapters = "目次"
+```
+
+全体の例は [examples/sample.toml](examples/sample.toml) にあります。
+
+## 開発
 
 ```bash
-# シンプル起動（即座にアニメーション開始）
-./matrix_youtube.sh
+cargo run -- examples/sample.toml
+cargo test
+cargo clippy --all-targets -- -D warnings
+cargo fmt --check
 ```
 
-### カスタマイズモード
+| ファイル | 役割 |
+|---|---|
+| `src/main.rs` | 引数の解釈 |
+| `src/config.rs` | 設定ファイルと目次の読み込み |
+| `src/layout.rs` | 題名と目次の配置、全角の幅の計算 |
+| `src/background.rs` | 背景に描く文字の決定 |
+| `src/terminal.rs` | 端末の準備・後片付け・描画 |
+| `src/app.rs` | 画面の更新とキー操作 |
 
-```bash
-# -detail オプションでメニューを表示
-./matrix_youtube.sh -detail
-```
+不具合の報告や提案は [Issues](https://github.com/reisuta/matrix-shell-cli/issues) へどうぞ。
 
-メニューオプション：
-1. **デフォルト設定で開始** - そのままアニメーション開始
-2. **動画情報をカスタマイズ** - タイトル、チャンネル名を変更
-3. **目次をカスタマイズ** - チャプターの追加・編集・削除
-4. **両方をカスタマイズ** - 動画情報と目次の両方を編集
-5. **終了**
+## シェルスクリプト版
 
-### チャプターハイライト
+書き換える前の版は [shell/](shell/) に残しています。
 
-```bash
-# 4番目のチャプター（インデックス3）をハイライト表示
-./matrix_youtube.sh 3
-```
+## ライセンス
 
-## ディレクトリ構造
-
-```
-matrix-cli-shell/
-├── matrix_youtube.sh      # メインスクリプト
-├── lib/                   # ライブラリモジュール
-│   ├── colors.sh         # カラー定義
-│   ├── config.sh         # 設定とデータ
-│   ├── display.sh        # 表示関数
-│   ├── matrix_effects.sh # Matrixアニメーション
-│   ├── menu.sh           # メニューシステム
-│   └── utils.sh          # ユーティリティ関数
-├── data/
-│   └── default_chapters.txt # デフォルトの目次データ
-└── README.md
-```
-
-## カスタマイズ
-
-### 動画情報の変更
-
-`lib/config.sh`を編集して、デフォルトの動画情報を変更できます：
-
-```bash
-VIDEO_TITLE_LINE1="タイトル（1行目）"
-VIDEO_TITLE_LINE2="タイトル（2行目）"
-CHANNEL_NAME="チャンネル名"
-```
-
-### 目次データの変更
-
-`data/default_chapters.txt`を編集して、デフォルトの目次を変更できます。
-各行が1つのチャプターになります。
-
-### Matrixエフェクトのカスタマイズ
-
-`lib/config.sh`の`MATRIX_CHARS`変数を編集して、表示される文字を変更できます：
-
-```bash
-# デフォルト：日本語カタカナ + 英数字 + 記号
-MATRIX_CHARS="01アイウエオ...xyz0123456789!@#$%^&*()"
-```
-
-## 操作方法
-
-- アニメーション実行中：`Ctrl+C`で終了
-- メニュー操作：数字キーで選択
-- テキスト入力：`Enter`キーで確定
+[MIT](LICENSE)
